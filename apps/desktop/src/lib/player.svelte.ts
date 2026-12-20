@@ -181,7 +181,7 @@ export function connect() {
   const offQueue = listen<Track[]>("queue", (e) => (player.queue = e.payload));
   const off = listen<Now>("now", (e) => apply(e.payload));
   const offFailed = listen<Track>("track-failed", (e) => {
-    player.notice = `No se pudo reproducir “${e.payload.title}”; se saltó. ¿Requiere iniciar sesión?`;
+    player.notice = `No se pudo reproducir “${e.payload.title}”; se saltó. Si es de YouTube, actualiza yt-dlp o vuelve a conectar la cuenta.`;
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => (player.notice = ""), 7000);
   });

@@ -351,7 +351,7 @@ impl App {
         {
             self.notice = Some((
                 format!(
-                    "No se pudo reproducir “{}”; se saltó. ¿Requiere iniciar sesión?",
+                    "No se pudo reproducir “{}”; se saltó. Si es de YouTube, actualiza yt-dlp o vuelve a conectar la cuenta.",
                     t.title
                 ),
                 Instant::now(),
