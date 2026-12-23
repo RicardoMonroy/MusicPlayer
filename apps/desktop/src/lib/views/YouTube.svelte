@@ -18,6 +18,7 @@
 <script lang="ts">
   import { open as pickFile } from "@tauri-apps/plugin-dialog";
   import { invoke } from "@tauri-apps/api/core";
+  import { listen } from "@tauri-apps/api/event";
   import { play } from "$lib/player.svelte";
   import TrackList from "$lib/TrackList.svelte";
   import Cards from "$lib/Cards.svelte";
@@ -50,11 +51,16 @@
     loadHome();
   });
 
+  async function checkAccount() {
+    const ok = await yt.loggedIn();
+    if (ok && !account) loadLibrary();
+    account = ok;
+  }
   $effect(() => {
-    yt.loggedIn().then((ok) => {
-      account = ok;
-      if (ok) loadLibrary();
-    });
+    untrack(checkAccount);
+    // The app renewed the session in the background.
+    const off = listen("yt-session", checkAccount);
+    return () => void off.then((f) => f());
   });
 
   async function run<T>(f: () => Promise<T>): Promise<T | undefined> {
@@ -119,6 +125,17 @@
   }
 
   async function connect() {
+    error = "";
+    try {
+      if (!(await yt.loginWindow())) return;
+      await checkAccount();
+      loadHome(true);
+    } catch (e) {
+      error = String(e);
+    }
+  }
+
+  async function connectFile() {
     const path = await pickFile({ filters: [{ name: "cookies.txt", extensions: ["txt"] }] });
     if (typeof path !== "string") return;
     await run(async () => {
@@ -292,11 +309,14 @@
         <div class="empty">
           <p>Busca cualquier canción arriba, no necesitas cuenta.</p>
           <p>
-            Para ver tu biblioteca, exporta las cookies de music.youtube.com como
-            <b>cookies.txt</b> (extensión “Get cookies.txt LOCALLY”, en una ventana privada) y pulsa
-            <b>Conectar cuenta</b>.
+            Para ver tu biblioteca pulsa <b>Conectar cuenta</b> e inicia sesión en Google. La app
+            conserva la sesión y la renueva sola.
           </p>
-          <p class="small">Las cookies se guardan solo en este equipo.</p>
+          <p class="small">La sesión se guarda solo en este equipo.</p>
+          <p class="small">
+            ¿Google no te deja entrar en esa ventana?
+            <button class="nav-link" onclick={connectFile}>Usar un archivo cookies.txt</button>
+          </p>
         </div>
         {/if}
       {/if}

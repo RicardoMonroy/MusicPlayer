@@ -40,6 +40,8 @@ export type Shelf = { title: string; items: HomeItem[] };
 export const home = () => invoke<Shelf[]>("yt_home");
 export const artist = (id: string) => invoke<ArtistPage>("yt_artist", { id });
 export const loggedIn = () => invoke<boolean>("yt_logged_in");
+/** Sign in to Google in a window; false when it was closed first. */
+export const loginWindow = () => invoke<boolean>("yt_login_window");
 export const login = (path: string) => invoke("yt_login", { path });
 export const logout = () => invoke("yt_logout");
 export const library = () => invoke<Library>("yt_library");

@@ -106,7 +106,7 @@ Requiere `mpv` (libmpv), `yt-dlp` y un runtime de JavaScript (`deno` o `nodejs`)
 
 Sin cuenta puedes buscar y reproducir casi todo. Inicia sesión para ver tu biblioteca, tus playlists, "Me gusta" y las canciones que piden sesión.
 
-En resumen: exporta un `cookies.txt` de music.youtube.com desde una ventana privada (extensión **Get cookies.txt LOCALLY**) y elígelo en **YouTube Music → Conectar cuenta**. La TUI comparte esa sesión.
+Pulsa **YouTube Music → Conectar cuenta** e inicia sesión en la ventana de Google. La app conserva la sesión y la renueva sola. La TUI comparte esa sesión.
 
 **Paso a paso, con capturas: [Conectar tu cuenta de YouTube Music](docs/youtube.md).**
 
@@ -189,7 +189,7 @@ Borrar la caché es seguro: se regenera.
 ## Problemas comunes
 
 - **YouTube no reproduce casi nada (con o sin sesión)**: actualiza yt-dlp; YouTube cambia su reproductor a menudo y las versiones viejas dejan de resolver sus retos. En Arch/Omarchy: `sudo pacman -Syu`. En Windows: `winget upgrade yt-dlp.yt-dlp`. En macOS: `brew upgrade yt-dlp`. Con `pipx`: `pipx upgrade yt-dlp`. Para confirmar, `yt-dlp -v "https://music.youtube.com/watch?v=dQw4w9WgXcQ"` debe mostrar un runtime en `JS runtimes` y no decir `n challenge solving failed`.
-- **"No se pudo reproducir…; se saltó"**: la canción pide iniciar sesión, o las cookies expiraron.
+- **"No se pudo reproducir…; se saltó"**: la canción pide iniciar sesión, o la sesión caducó. Si se pierde a diario, vuelve a entrar con **Conectar cuenta** en lugar de un `cookies.txt`.
 - **La app no aparece en el menú de Omarchy**: instálala con el `PKGBUILD`. Una instalación manual en `~/.local` depende de tu `PATH`.
 - **Cerré la ventana y la música sigue**: la app se minimiza a la bandeja. Usa **Salir** en el ícono de la bandeja para cerrarla.
 

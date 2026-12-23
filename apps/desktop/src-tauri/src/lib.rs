@@ -1,4 +1,5 @@
 mod media;
+mod session;
 mod tray;
 mod wm;
 
@@ -282,18 +283,25 @@ async fn yt_logged_in(yt: State<'_, YtMusic>) -> CmdResult<bool> {
 
 /// Log in from a cookies.txt file chosen by the user.
 #[tauri::command]
-async fn yt_login(path: PathBuf, yt: State<'_, YtMusic>, player: State<'_, Player>) -> CmdResult {
+async fn yt_login(
+    path: PathBuf,
+    app: AppHandle,
+    yt: State<'_, YtMusic>,
+    player: State<'_, Player>,
+) -> CmdResult {
     let txt = std::fs::read_to_string(&path).map_err(err)?;
     yt.login(&txt).await.map_err(err)?;
+    session::forget(&app)?;
     player
         .set_ytdl_cookies(yt.cookies_file().as_deref())
         .map_err(err)
 }
 
 #[tauri::command]
-async fn yt_logout(yt: State<'_, YtMusic>, player: State<'_, Player>) -> CmdResult {
+async fn yt_logout(app: AppHandle, yt: State<'_, YtMusic>, player: State<'_, Player>) -> CmdResult {
     yt.logout().await.map_err(err)?;
-    player.set_ytdl_cookies(None).map_err(err)
+    player.set_ytdl_cookies(None).map_err(err)?;
+    session::forget(&app)
 }
 
 #[tauri::command]
@@ -328,13 +336,16 @@ pub fn run() {
                 .set_ytdl_cookies(yt.cookies_file().as_deref())?;
             app.manage(yt);
             tray::build(app.handle())?;
+            session::spawn_refresh(app.handle().clone());
             media::spawn(app.handle().clone());
             media::spawn_spectrum(app.handle().clone());
             Ok(())
         })
         // Closing a window hides it to the tray; quit from the tray menu.
         .on_window_event(|w, e| {
-            if let WindowEvent::CloseRequested { api, .. } = e {
+            if let WindowEvent::CloseRequested { api, .. } = e
+                && w.label() != session::LOGIN
+            {
                 api.prevent_close();
                 let _ = w.hide();
             }
@@ -374,6 +385,7 @@ pub fn run() {
             yt_home,
             yt_logged_in,
             yt_login,
+            session::yt_login_window,
             yt_logout,
             yt_library,
             yt_liked
